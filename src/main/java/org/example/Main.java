@@ -37,7 +37,7 @@ public class Main {
             });
             Repository<String, Utilizatori> repoU = factory.createUtilizatoriRepository(validatorUtilizator);
             Repository<Tuple<String, String>, Prietenie> repoP = factory.createPrietenieRepository(new ValidatorPrietenie(repoU));
-            new UI(new ServiceRetea(repoU, repoP), new ServiceUtilizatori(repoU)).run();
+            new UI(new ServiceRetea(repoU, repoP), new ServiceUtilizatori(repoU),config.getPageSize()).run();
         }catch (RepositoryException e)
         {
             System.out.println("Aplicatia nu a putut porni !"+e.getMessage());

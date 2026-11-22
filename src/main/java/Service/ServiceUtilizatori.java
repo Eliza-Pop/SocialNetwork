@@ -3,6 +3,9 @@ package Service;
 import Entitati.Utilizatori;
 
 import Repository.Repository;
+import util.paging.Page;
+import util.paging.Pageable;
+import util.paging.PagingRepository;
 
 import java.util.Collection;
 import java.util.Optional;
@@ -54,5 +57,15 @@ public class ServiceUtilizatori {
     public Optional<Utilizatori> cautaUtilizator(String username)
     {
         return repoU.findOne(username);
+    }
+
+    public Page<Utilizatori> UtilizatoriPePagina(int pageNumber, int pageSize)
+    {
+        Pageable pageable = new Pageable(pageNumber,pageSize);
+        if(!(repoU instanceof PagingRepository))
+        {
+            throw  new UnsupportedOperationException("Paginarea este disponibila doar pentru DATABASE !");
+        }
+        return ((PagingRepository<String,Utilizatori>)repoU).findAllOnPage(pageable);
     }
 }

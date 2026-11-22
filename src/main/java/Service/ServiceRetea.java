@@ -6,6 +6,9 @@ import Entitati.Utilizatori;
 import Excepti.ExceptieInexistenta;
 import Excepti.ExceptiePrietenie;
 import Repository.Repository;
+import util.paging.FriendsPagingRepository;
+import util.paging.Page;
+import util.paging.Pageable;
 
 
 import java.time.LocalDateTime;
@@ -246,4 +249,14 @@ public class ServiceRetea {
     }
 
 
+    public Page<Utilizatori> PrieteniePePagina(String username,int pageNumber,int pageSize)
+    {
+        Pageable pageable = new Pageable(pageNumber,pageSize);
+        if(!(repoP instanceof FriendsPagingRepository))
+        {
+            throw new UnsupportedOperationException("Paginarea este disponibila doar pentru DATABASE !");
+        }
+        Utilizatori utilizatori=ExistaU(username);
+        return ((FriendsPagingRepository)repoP).findFriendsOnPage(utilizatori.get_IdBD(), pageable);
+    }
 }

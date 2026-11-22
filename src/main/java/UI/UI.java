@@ -5,9 +5,12 @@ import Entitati.Utilizatori;
 import Excepti.*;
 import Service.ServiceRetea;
 import Service.ServiceUtilizatori;
+import util.paging.Page;
+import util.paging.Pageable;
 
 
 import java.util.Scanner;
+import java.util.function.IntFunction;
 
 import static java.lang.System.exit;
 
@@ -19,9 +22,12 @@ public class UI {
 
     private final Scanner in = new Scanner(System.in);
 
-    public UI(ServiceRetea serviceRetea, ServiceUtilizatori serviceUtilizatori) {
+    private final int pageSize;
+
+    public UI(ServiceRetea serviceRetea, ServiceUtilizatori serviceUtilizatori, int pageSize) {
         this.serviceRetea = serviceRetea;
         this.serviceUtilizatori = serviceUtilizatori;
+        this.pageSize = pageSize;
     }
 
     //Functia afiseaza meniul cu optiuni de actiuni
@@ -40,6 +46,8 @@ public class UI {
             System.out.println("4.Sterge prietenie");
             System.out.println("5.Afiseaza numarul de comunitati");
             System.out.println("6.Afiseaza cea mai sociabila comunitate");
+            System.out.println("7.Afiseaza utilizatorii pe pagini");
+            System.out.println("8.Afiseaza prietenii unui utilizator pe pagini");
             System.out.println("Comanda dorita: ");
             String optiune = in.nextLine().trim();
             try {
@@ -84,6 +92,60 @@ public class UI {
                 System.out.println("Cea mai sociabila comunitate este:");
                 serviceRetea.ceaMaiLungaComunitate().stream().map(Utilizatori::get_Username).forEach(System.out::println);
                 break;
+            case "7":
+                navigheaza(pagina->serviceUtilizatori.UtilizatoriPePagina(pagina,pageSize),"Nu exista utilizatori.");
+                break;
+            case "8":
+                String username=citeste("username");
+                navigheaza(pagina->serviceRetea.PrieteniePePagina(username,pagina,pageSize),"Utilizatorul nu are prieteni.");
+        }
+    }
+
+    private void navigheaza(IntFunction<Page<Utilizatori>> incarcaPagina,String mesajGol)
+    {
+        if(pageSize <=0)
+        {
+            System.out.println("Paginarea este disponibila doar pentru DATABASE !");
+            return;
+        }
+        int pagina=0;
+        while (true)
+        {
+            Page<Utilizatori> p=incarcaPagina.apply(pagina);
+            long total=p.getTotalNumberOfElements();
+            if(total==0)
+            {
+                System.out.println(mesajGol);
+                return;
+            }
+            long numarPagini = Pageable.numberOfPages(total,pageSize);
+            if(pagina>=numarPagini)
+            {
+                pagina=(int)numarPagini-1;
+                continue;
+            }
+            System.out.println();
+            System.out.println("Pagina "+(pagina+1)+" din "+numarPagini);
+            for (Utilizatori u :p.getElementsOnPage())
+            {
+                System.out.println(u.get_Username()+"-"+u.get_Prenume()+"-"+u.get_Nume());
+            }
+            String comanda = citeste("n = urmatoarea,p= anterioara,0= inapoi la meniu").toLowerCase();
+            switch (comanda)
+            {
+                case "n":
+                    if(pagina + 1 < numarPagini)pagina++;
+                    else System.out.println("Aceasta este ultima pagina.");
+                    break;
+                case "p":
+                    if(pagina > 0)pagina--;
+                    else System.out.println("Aceasta este prima pagina.");
+                    break;
+                case "0":
+                    return;
+                default:
+                    System.out.println("Comanda necunoscuta.");
+            }
         }
     }
 

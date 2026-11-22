@@ -12,7 +12,7 @@ import util.paging.Page;
 import util.paging.Pageable;
 
 import java.sql.*;
-import java.time.format.DateTimeFormatter;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -179,11 +179,12 @@ public class PrietenieDbRepository implements Repository<Tuple<String,String>, P
      * @param entitate
      * @return
      */
+
     @Override
     public Prietenie update(Prietenie entitate) {
         if(entitate==null)
             throw new IllegalArgumentException("Id-ul nu poate fi null !");
-        String sql = "UPDATE Friendships f SET friends_from=CAST(?) AS TIMESTAMP FROM Users a , Users b WHERE"+SAME_PAIR;
+        String sql = "UPDATE friendships f SET friends_from = CAST(? AS TIMESTAMP) FROM users a, users b WHERE " + SAME_PAIR;
         validator.validare(entitate);
         try(Connection c = connect();PreparedStatement ps= c.prepareStatement(sql))
         {
@@ -204,50 +205,43 @@ public class PrietenieDbRepository implements Repository<Tuple<String,String>, P
     }
 
     @Override
-    public Page<Utilizatori> findFriendsOnPage(Long id, Pageable pageable){
-        if(pageable==null)
-        {
-            throw new IllegalArgumentException("Numarul paginilor nu poate fi null !");
-        }
-        if(id==null)
-        {
-            throw new IllegalArgumentException("Id-ul nu poate fi null !");
-        }
-        String sqlTotal ="SELECT COUNT(*) FROM Friendships WHERE id1 = ? OR id2 = ?" ;
+    public Page<Utilizatori> findFriendsOnPage(Long id, Pageable pageable) {
+        if (id == null)
+            throw new IllegalArgumentException("Id-ul utilizatorului nu poate fi null !");
+        if (pageable == null)
+            throw new IllegalArgumentException("Pageable nu poate fi null !");
+        String sqlTotal = "SELECT count(*) FROM friendships WHERE id1 = ? OR id2 = ?";
         String sqlPagina = "SELECT u.id, u.username, u.first_name, u.last_name "
                 + "FROM friendships f "
                 + "JOIN users u ON u.id = CASE WHEN f.id1 = ? THEN f.id2 ELSE f.id1 END "
                 + "WHERE f.id1 = ? OR f.id2 = ? "
                 + "ORDER BY u.id LIMIT ? OFFSET ?";
-        try(Connection c = connect())
-        {
+        try (Connection c = connect()) {
             long total;
-            try(PreparedStatement ps = c.prepareStatement(sqlTotal);ResultSet rs = ps.executeQuery())
-            {
-                rs.next();
-                total =rs.getLong(1);
+            try (PreparedStatement ps = c.prepareStatement(sqlTotal)) {
+                ps.setLong(1, id);
+                ps.setLong(2, id);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    total = rs.getLong(1);
+                }
             }
             List<Utilizatori> pagina = new ArrayList<>();
-            try(PreparedStatement ps = c.prepareStatement(sqlPagina))
-            {
-                ps.setLong(1,id);
-                ps.setLong(2,id);
-                ps.setLong(3,id);
-                ps.setInt(4,pageable.getPageSize());
-                ps.setLong(5,pageable.getOffset());
-                try(ResultSet rs = ps.executeQuery())
-                {
-                    while(rs.next())
-                    {
+            try (PreparedStatement ps = c.prepareStatement(sqlPagina)) {
+                ps.setLong(1, id);
+                ps.setLong(2, id);
+                ps.setLong(3, id);
+                ps.setInt(4, pageable.getPageSize());
+                ps.setLong(5, pageable.getOffset());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next())
                         pagina.add(UtilizatorDbRepository.map(rs));
-                    }
                 }
             }
             return new Page<>(total,pagina);
-        }
-        catch(SQLException e)
-        {
-            throw DbErrors.translate(e," listing a page of friendships !");
+
+        } catch (SQLException e) {
+            throw DbErrors.translate(e, " listing the friends of a user !");
         }
     }
 }

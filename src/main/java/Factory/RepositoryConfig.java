@@ -62,6 +62,8 @@ public class RepositoryConfig {
         return type;
     }
 
+    public int getPageSize(){return pageSize;}
+
     private static RepositoryType citesteTip(Properties p)
     {
         String valoare = cere(p,"repository.type");

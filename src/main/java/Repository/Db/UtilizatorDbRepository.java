@@ -3,7 +3,7 @@ package Repository.Db;
 import Entitati.Utilizatori;
 import Entitati.Validator.Validator;
 import Excepti.ExceptieDuplicat;
-import Repository.Repository;
+
 import util.paging.Page;
 import util.paging.Pageable;
 import util.paging.PagingRepository;
@@ -198,7 +198,7 @@ public class UtilizatorDbRepository implements PagingRepository<String, Utilizat
             throw new IllegalArgumentException("Numarul paginilor nu poate fi null !");
         }
         String sqlTotal ="SELECT COUNT(*) FROM Users" ;
-        String sqlPagina ="SELECT" +COLUMNS+ "FROM Users ORDER BY id LIMIT ? OFFSET ?";
+        String sqlPagina ="SELECT " +COLUMNS+ " FROM Users ORDER BY id LIMIT ? OFFSET ?";
         try(Connection c = connect())
         {
             long total;
