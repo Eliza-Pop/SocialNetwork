@@ -14,6 +14,8 @@ module Social.Network.main {
     exports UI;
     exports util.paging;
     exports org.example;
+    exports util.observer;
     opens org.example to javafx.fxml , javafx.graphics;
     opens Entitati to javafx.base;
+
 }

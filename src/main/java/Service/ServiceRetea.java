@@ -6,6 +6,10 @@ import Entitati.Utilizatori;
 import Excepti.ExceptieInexistenta;
 import Excepti.ExceptiePrietenie;
 import Repository.Repository;
+import util.observer.ChangeEvent;
+import util.observer.ChangeEventType;
+import util.observer.Observable;
+import util.observer.Observer;
 import util.paging.FriendsPagingRepository;
 import util.paging.Page;
 import util.paging.Pageable;
@@ -15,7 +19,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class ServiceRetea {
+public class ServiceRetea extends Observable<ChangeEvent> {
 
     private final Repository<String,Utilizatori> repoU;
     private final Repository<Tuple<String,String>,Prietenie> repoP;
@@ -54,7 +58,9 @@ public class ServiceRetea {
         {
             ExistaU(username1);
             ExistaU(username2);
-            return repoP.save(new Prietenie(username1, username2, LocalDateTime.now()));
+            Prietenie AdaugaPrietenie = repoP.save(new Prietenie(username1, username2, LocalDateTime.now()));
+            notifyObservers(new ChangeEvent(ChangeEventType.FRIENDSHIP_ADDED));
+            return AdaugaPrietenie;
         }
     }
 
@@ -74,6 +80,7 @@ public class ServiceRetea {
             ExistaU(username1);
             ExistaU(username2);
             Prietenie p = repoP.delete(Prietenie.idPentru(username1,username2)).orElseThrow(()->new ExceptieInexistenta("Prietenia nu exista!"));
+            notifyObservers(new ChangeEvent(ChangeEventType.FRIENDSHIP_DELETED));
             return p;
         }
     }
@@ -87,6 +94,7 @@ public class ServiceRetea {
     {
         List<Tuple<String,String>> deSters = repoP.findAll(p->p.contine(username)).stream().map(Prietenie::get_id).collect(Collectors.toList());
         deSters.forEach(repoP::delete);
+        notifyObservers(new ChangeEvent(ChangeEventType.FRIENDSHIP_DELETED));
     }
 
 
@@ -112,6 +120,7 @@ public class ServiceRetea {
     {
         Utilizatori u = repoU.delete(username).orElseThrow(()->new ExceptieInexistenta("Nu exista acest utilizator!"));
         StergePrieteniileUtilizatorului(username);
+        notifyObservers(new ChangeEvent(ChangeEventType.USER_DELETED));
         return u;
     }
 

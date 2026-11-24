@@ -3,6 +3,9 @@ package Service;
 import Entitati.Utilizatori;
 
 import Repository.Repository;
+import util.observer.ChangeEvent;
+import util.observer.ChangeEventType;
+import util.observer.Observable;
 import util.paging.Page;
 import util.paging.Pageable;
 import util.paging.PagingRepository;
@@ -10,7 +13,7 @@ import util.paging.PagingRepository;
 import java.util.Collection;
 import java.util.Optional;
 
-public class ServiceUtilizatori {
+public class ServiceUtilizatori extends Observable<ChangeEvent> {
     private final Repository<String, Utilizatori> repoU;
 
     public ServiceUtilizatori(Repository<String, Utilizatori> repoU) {
@@ -26,7 +29,9 @@ public class ServiceUtilizatori {
      */
     public Utilizatori AddUtilizator(String username, String prenume,String nume)
     {
-        return repoU.save(new Utilizatori(username,prenume,nume));
+        Utilizatori u = repoU.save(new Utilizatori(username,prenume,nume));
+        notifyObservers(new ChangeEvent(ChangeEventType.USER_ADDED));
+        return u;
     }
 
     /**
