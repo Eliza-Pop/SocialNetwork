@@ -4,30 +4,30 @@ import java.time.LocalDateTime;
 
 public class CererePrietenie extends Entitati<Long>{
 
-    private final String from;
-    private final String to;
+    private final String from_id;
+    private final String to_id;
     private  StatusCerere status;
     private final LocalDateTime date;
 
-    public CererePrietenie(Long id, String from, String to, StatusCerere status, LocalDateTime date) {
+    public CererePrietenie(Long id, String from_id, String to_id, StatusCerere status, LocalDateTime date) {
         super(id);
-        this.from = from;
-        this.to = to;
+        this.from_id = from_id;
+        this.to_id = to_id;
         this.status=status;
         this.date = date;
     }
 
-    protected CererePrietenie(String from, String to)
+    public CererePrietenie(String from_id, String to_id)
     {
-        this(null,from,to,StatusCerere.PENDING,LocalDateTime.now());
+        this(null, from_id, to_id,StatusCerere.PENDING,LocalDateTime.now());
     }
 
-    public String getFrom() {
-        return from;
+    public String getFrom_id() {
+        return from_id;
     }
 
-    public String getTo() {
-        return to;
+    public String getTo_id() {
+        return to_id;
     }
 
     public StatusCerere getStatus() {
@@ -44,7 +44,7 @@ public class CererePrietenie extends Entitati<Long>{
 
     public boolean contine(String username)
     {
-        if(from.equals(username) || to.equals(username))
+        if(from_id.equals(username) || to_id.equals(username))
         {
             return true;
         }
@@ -55,6 +55,6 @@ public class CererePrietenie extends Entitati<Long>{
     @Override
     public String toString()
     {
-        return from + " --> " + to  + " is: " + status +" since: " +date;
+        return from_id + " --> " + to_id + " is: " + status +" since: " +date;
     }
 }

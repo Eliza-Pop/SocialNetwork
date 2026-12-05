@@ -51,7 +51,7 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
     public Optional<CererePrietenie> findOne(Long id) {
         if(id == null)
         {
-            throw new IllegalArgumentException("Id-il nu poate fi null");
+            throw new IllegalArgumentException("Id-ul nu poate fi null");
         }
         String sql = SELECT_ALL+ " WHERE r.id = ?";
         try(Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql))
@@ -91,9 +91,9 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
         validator.validare(entitate);
         if(entitate==null)
         {
-            throw new IllegalArgumentException("Entitatea nu poate fi null!");
+            throw new IllegalArgumentException("Entitate nu poate fi null!");
         }
-        String sql = "INSERT INTO friend_requests (from, to, status, date) "
+        String sql = "INSERT INTO friend_requests (from_id, to_id, status, date) "
                 + "SELECT a.id, b.id, ?, CAST(? AS TIMESTAMP) "
                 + "FROM users a, users b WHERE a.username = ? AND b.username = ? "
                 + "RETURNING id";
@@ -101,8 +101,8 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
         {
             ps.setString(1,entitate.getStatus().name());
             ps.setTimestamp(2,Timestamp.valueOf(entitate.getDate()));
-            ps.setString(3,entitate.getFrom());
-            ps.setString(3,entitate.getTo());
+            ps.setString(3,entitate.getFrom_id());
+            ps.setString(4,entitate.getTo_id());
             if(ps.executeUpdate()==0)
             {
                 throw new ExceptieInexistenta("Unul dintre utilizatori nu exista!");
@@ -115,7 +115,7 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
             {
                 throw new ExceptieDuplicat("Exista deja acesta Prietenie !");
             }
-            throw DbErrors.translate(e," saving the friendship !");
+            throw DbErrors.translate(e," saving the request !");
         }
     }
 
@@ -124,7 +124,7 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
     {
         if(id == null)
         {
-            throw new IllegalArgumentException("Id-il nu poate fi null");
+            throw new IllegalArgumentException("Id-ul nu poate fi null");
         }
         Optional<CererePrietenie> cautat = findOne(id);
         String sql = "DELETE FROM friend_requests WHERE id = ?";
@@ -150,7 +150,7 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
         try(Connection c = connect();PreparedStatement ps= c.prepareStatement(sql))
         {
             ps.setString(1,entitate.getStatus().name());
-            ps.setTimestamp(2,Timestamp.valueOf(entitate.getDate()));
+            ps.setLong(2,entitate.get_id());
             if(ps.executeUpdate()==0)
             {
                 return entitate;

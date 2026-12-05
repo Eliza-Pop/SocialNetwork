@@ -1,10 +1,12 @@
 package Factory;
 
+import Entitati.CererePrietenie;
 import Entitati.Prietenie;
 import Entitati.Tuple;
 import Entitati.Utilizatori;
 import Entitati.Validator.Validator;
 import Excepti.RepositoryException;
+import Repository.Db.CererePrietenieDbRepository;
 import Repository.Db.PrietenieDbRepository;
 import Repository.Db.UtilizatorDbRepository;
 import Repository.Memorie.Fisier.PrietenieFileRepository;
@@ -46,6 +48,16 @@ public class RepositoryFactory {
         creatori.put(RepositoryType.DATABASE,()->new PrietenieDbRepository(validator,config.getDbUrl(),config.getDbUser(),config.getDbPassword()));
         creatori.put(RepositoryType.FILE,()->new PrietenieFileRepository(validator,config.getPrieteniiFile()));
         return creeaza(creatori);
+    }
+
+    public Repository<Long, CererePrietenie> createCererePrietenieRepository(Validator<CererePrietenie> validator)
+    {
+        Map<RepositoryType,Supplier<Repository<Long, CererePrietenie>>> creatori = new EnumMap<RepositoryType,Supplier<Repository<Long, CererePrietenie>>>(RepositoryType.class);
+        if(config.getType()!=RepositoryType.DATABASE)
+        {
+            throw new RepositoryException("Cererile de prietenie exista numai in baza de date !");
+        }
+        return new CererePrietenieDbRepository(validator,config.getDbUrl(),config.getDbUser(),config.getDbPassword());
     }
 
 

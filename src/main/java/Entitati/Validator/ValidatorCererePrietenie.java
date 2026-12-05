@@ -12,15 +12,15 @@ public class ValidatorCererePrietenie implements Validator<CererePrietenie>{
         {
             throw new ExceptieValidare("Cererea de prietenie nu poate fi NULL!");
         }
-        if(entitate.getFrom().equals(entitate.getTo()))
+        if(entitate.getFrom_id().equals(entitate.getTo_id()))
         {
             throw new ExceptieValidare("Utilizatorii trebuie sa fie diferiti !");
         }
-        if(entitate.getFrom()==null || entitate.getFrom().trim().isEmpty())
+        if(entitate.getFrom_id()==null || entitate.getFrom_id().trim().isEmpty())
         {
             throw new ExceptieValidare("Utilizatorul ce trimite cererea este invalid !");
         }
-        if(entitate.getTo()==null || entitate.getTo().trim().isEmpty())
+        if(entitate.getTo_id()==null || entitate.getTo_id().trim().isEmpty())
         {
             throw new ExceptieValidare("Utilizatorul la care trimite cererea este invalid !");
         }
