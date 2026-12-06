@@ -2,6 +2,7 @@ module Social.Network.main {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
+    requires java.desktop;
     exports Entitati;
     exports Entitati.Validator;
     exports Excepti;
