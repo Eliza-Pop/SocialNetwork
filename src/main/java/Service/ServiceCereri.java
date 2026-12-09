@@ -57,7 +57,7 @@ public class ServiceCereri extends Observable<ChangeEvent> {
     public List<CererePrietenie> cereriPrimite(String username)
     {
         serviceRetea.ExistaU(username);
-        return repoc.findAll(c->c.getTo_id().equals(username));
+        return repoc.findAll(c->c.getToID().equals(username));
     }
 
     private CererePrietenie raspunde(Long id, String username, StatusCerere raspuns)
@@ -67,7 +67,7 @@ public class ServiceCereri extends Observable<ChangeEvent> {
             throw new IllegalArgumentException("Id-ul cererii nu poate fi null !");
         }
         CererePrietenie cerere = repoc.findOne(id).orElseThrow(()->new ExceptieInexistenta("Cererea nu exista !"));
-        if(!cerere.getTo_id().equals(username))
+        if(!cerere.getToID().equals(username))
         {
             throw new ExceptiePrietenie("Doar destinatarul poate sa raspunda !");
         }
@@ -75,9 +75,9 @@ public class ServiceCereri extends Observable<ChangeEvent> {
         {
             throw new IllegalArgumentException("Cererea a primit deja un raspuns !");
         }
-        if(raspuns==StatusCerere.APPROVED && !serviceRetea.CautaPrietenie(cerere.getFrom_id(),cerere.getTo_id()).isPresent())
+        if(raspuns==StatusCerere.APPROVED && !serviceRetea.CautaPrietenie(cerere.getFromID(),cerere.getToID()).isPresent())
         {
-            serviceRetea.AddPrietenie(cerere.getFrom_id(),cerere.getTo_id());
+            serviceRetea.AddPrietenie(cerere.getFromID(),cerere.getToID());
         }
         cerere.setStatus(raspuns);
         if(repoc.update(cerere)!=null)
@@ -92,8 +92,8 @@ public class ServiceCereri extends Observable<ChangeEvent> {
     {
         return !repoc.findAll(c->c.getStatus()==StatusCerere.PENDING &&
                 (
-                        (c.getFrom_id().equals(a) && c.getTo_id().equals(b)) ||
-                        (c.getFrom_id().equals(b) && c.getTo_id().equals(a))
+                        (c.getFromID().equals(a) && c.getToID().equals(b)) ||
+                        (c.getFromID().equals(b) && c.getToID().equals(a))
                 )
         ).isEmpty();
     }

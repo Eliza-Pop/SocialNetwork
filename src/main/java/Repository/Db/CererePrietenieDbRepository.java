@@ -101,8 +101,8 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
         {
             ps.setString(1,entitate.getStatus().name());
             ps.setTimestamp(2,Timestamp.valueOf(entitate.getDate()));
-            ps.setString(3,entitate.getFrom_id());
-            ps.setString(4,entitate.getTo_id());
+            ps.setString(3,entitate.getFromID());
+            ps.setString(4,entitate.getToID());
             if(ps.executeUpdate()==0)
             {
                 throw new ExceptieInexistenta("Unul dintre utilizatori nu exista!");

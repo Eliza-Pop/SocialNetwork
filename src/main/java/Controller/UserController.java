@@ -4,6 +4,7 @@ import Entitati.Utilizatori;
 import Excepti.ExceptieInexistenta;
 import Excepti.ExceptiePrietenie;
 import Excepti.RepositoryException;
+import Service.ServiceCereri;
 import Service.ServiceRetea;
 import Service.ServiceUtilizatori;
 import javafx.beans.property.SimpleStringProperty;
@@ -11,16 +12,22 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 import util.observer.ChangeEvent;
 import util.observer.Observable;
 import util.observer.Observer;
 import util.paging.Page;
 import util.paging.Pageable;
+
+import java.io.IOException;
 
 public class UserController implements Observer<ChangeEvent> {
 
@@ -42,10 +49,13 @@ public class UserController implements Observer<ChangeEvent> {
     private Button editButton;
     @FXML
     private Button deleteButton;
+    @FXML
+    private Button friendsButton;
 
     private final ObservableList<Utilizatori> model = FXCollections.observableArrayList();
     private ServiceUtilizatori serviceUtilizatori;
     private ServiceRetea serviceRetea;
+    private ServiceCereri serviceCereri;
     private int pageSize;
     private int pageNumber=0;
     private long totalPages=0;
@@ -61,10 +71,11 @@ public class UserController implements Observer<ChangeEvent> {
         deleteButton.disableProperty().bind(tableView.getSelectionModel().selectedItemProperty().isNull());
     }
 
-    public void setServices(ServiceUtilizatori serviceUtilizatori,ServiceRetea serviceRetea,int pageSize)
+    public void setServices(ServiceUtilizatori serviceUtilizatori,ServiceRetea serviceRetea,ServiceCereri serviceCereri,int pageSize)
     {
         this.serviceUtilizatori=serviceUtilizatori;
         this.serviceRetea=serviceRetea;
+        this.serviceCereri=serviceCereri;
         this.pageSize=pageSize;
         serviceUtilizatori.addObservers(this);
         serviceRetea.addObservers(this);
@@ -136,6 +147,38 @@ public class UserController implements Observer<ChangeEvent> {
 
     @FXML
     private void onEdit(ActionEvent actionEvent) {
+        Utilizatori selectat = tableView.getSelectionModel().getSelectedItem();
+        if(selectat!=null)
+        {
+            showEditWindow(selectat);
+        }
+    }
+
+    private void showEditWindow(Utilizatori utilizator)
+    {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/edit-user-view.fxml"));
+            Scene scene = new Scene(loader.load());
+            Stage stage = new Stage();
+            if(utilizator==null)
+            {
+                stage.setTitle("Utilizator Nou");
+            }
+            else
+            {
+                stage.setTitle("Modifica Utilizatorul");
+            }
+            stage.initModality(Modality.WINDOW_MODAL);
+            stage.initOwner(owner());
+            stage.setScene(scene);
+            EditUserController controller=loader.getController();
+            controller.setService(serviceUtilizatori , utilizator,stage);
+            stage.show();
+        }
+        catch (IOException e)
+        {
+            MessageAlert.showErrorMessage(owner(),"Fereastra nu a putut fi deschisa : "+e.getMessage());
+        }
     }
 
     @FXML
@@ -161,6 +204,31 @@ public class UserController implements Observer<ChangeEvent> {
 
     @FXML
     private void onAdd(ActionEvent actionEvent) {
+        showEditWindow(null);
+    }
 
+    @FXML
+    private void onFriends(ActionEvent actionEvent) {
+        Utilizatori selectat = tableView.getSelectionModel().getSelectedItem();
+        if(selectat==null)
+        {
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/friends-view.fxml"));
+            Scene scene = new Scene(loader.load());
+            Stage stage = new Stage();
+            stage.setTitle("Prieteni si cereri : "+selectat.get_Username());
+            stage.initModality(Modality.WINDOW_MODAL);
+            stage.initOwner(owner());
+            stage.setScene(scene);
+            FriendsController controller=loader.getController();
+            controller.setServices(serviceRetea,serviceCereri,selectat.get_Username(),pageSize,stage);
+            stage.show();
+        }
+        catch (IOException e)
+        {
+            MessageAlert.showErrorMessage(owner(),"Fereastra nu a putut fi deschisa : "+e.getMessage());
+        }
     }
 }

@@ -2,6 +2,7 @@ package Service;
 
 import Entitati.Utilizatori;
 
+import Excepti.ExceptieInexistenta;
 import Repository.Repository;
 import util.observer.ChangeEvent;
 import util.observer.ChangeEventType;
@@ -72,5 +73,17 @@ public class ServiceUtilizatori extends Observable<ChangeEvent> {
             throw  new UnsupportedOperationException("Paginarea este disponibila doar pentru DATABASE !");
         }
         return ((PagingRepository<String,Utilizatori>)repoU).findAllOnPage(pageable);
+    }
+
+    public Utilizatori ModificaUtilizator(String username,String prenume,String nume)
+    {
+        repoU.findOne(username).orElseThrow(()->new ExceptieInexistenta("Utilizatorul nu exista !"));
+        Utilizatori u = new Utilizatori(username,prenume,nume);
+        if(repoU.update(u)!=null)
+        {
+            throw new ExceptieInexistenta("Utilizatorul nu mai exista !");
+        }
+        notifyObservers(new ChangeEvent(ChangeEventType.USER_UPDATED));
+        return u;
     }
 }

@@ -1,6 +1,10 @@
 package Controller;
 
 import Entitati.Utilizatori;
+import Excepti.ExceptieDuplicat;
+import Excepti.ExceptieInexistenta;
+import Excepti.ExceptieValidare;
+import Excepti.RepositoryException;
 import Service.ServiceUtilizatori;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -21,7 +25,7 @@ public class EditUserController {
     private Utilizatori utilizator;
     private Stage stage;
 
-    private void setService(ServiceUtilizatori serviceUtilizatori,Utilizatori utilizator,Stage stage)
+    public void setService(ServiceUtilizatori serviceUtilizatori,Utilizatori utilizator,Stage stage)
     {
         this.serviceUtilizatori=serviceUtilizatori;
         this.utilizator=utilizator;
@@ -39,7 +43,26 @@ public class EditUserController {
 
     @FXML
     public void onSave(ActionEvent actionEvent) {
-
+        String username = usernameField.getText().trim();
+        String prenume = prenumeField.getText().trim();
+        String nume = numeField.getText().trim();
+        try
+        {
+            if(utilizator == null)
+            {
+                serviceUtilizatori.AddUtilizator(username,prenume,nume);
+            }
+            else
+            {
+                serviceUtilizatori.ModificaUtilizator(username,prenume,nume);
+            }
+            stage.close();
+        }
+        catch (RepositoryException | IllegalArgumentException | ExceptieInexistenta | ExceptieDuplicat |
+                ExceptieValidare e)
+        {
+            MessageAlert.showErrorMessage(stage,e.getMessage());
+        }
     }
 
     @FXML
