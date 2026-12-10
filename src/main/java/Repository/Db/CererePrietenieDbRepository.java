@@ -40,8 +40,8 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
     private static CererePrietenie map(ResultSet rs) throws SQLException{
         return new CererePrietenie(
                 rs.getLong("id"),
-                rs.getString("from_id"),
-                rs.getString("to_id"),
+                rs.getString("from_username"),
+                rs.getString("to_username"),
                 StatusCerere.valueOf(rs.getString("status")),
                 rs.getTimestamp("date").toLocalDateTime()
         );
@@ -103,9 +103,13 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
             ps.setTimestamp(2,Timestamp.valueOf(entitate.getDate()));
             ps.setString(3,entitate.getFromID());
             ps.setString(4,entitate.getToID());
-            if(ps.executeUpdate()==0)
+            try(ResultSet rs = ps.executeQuery())
             {
-                throw new ExceptieInexistenta("Unul dintre utilizatori nu exista!");
+                if(!rs.next())
+                {
+                    throw new ExceptieInexistenta("Unul dintre utilizatori nu exista !");
+                }
+                entitate.set_id(rs.getLong(1));
             }
             return entitate;
         }

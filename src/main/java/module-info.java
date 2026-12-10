@@ -4,6 +4,7 @@ module Social.Network.main {
     requires java.sql;
     requires java.desktop;
     requires java.management;
+    requires jdk.httpserver;
     exports Entitati;
     exports Entitati.Validator;
     exports Excepti;

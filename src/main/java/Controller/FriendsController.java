@@ -7,6 +7,7 @@ import Entitati.Utilizatori;
 import Excepti.*;
 import Service.ServiceCereri;
 import Service.ServiceRetea;
+import com.sun.net.httpserver.Request;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -89,7 +90,7 @@ public class FriendsController implements Observer<ChangeEvent> {
         {
             CererePrietenie selectata = requestsTable.getSelectionModel().getSelectedItem();
             return selectata==null || selectata.getStatus()!=StatusCerere.PENDING;
-        });
+        }, requestsTable.getSelectionModel().selectedItemProperty());
 
         acceptButton.disableProperty().bind(noPendingSelected);
         rejectButton.disableProperty().bind(noPendingSelected);
