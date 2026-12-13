@@ -4,6 +4,7 @@ import Entitati.Utilizatori;
 import Excepti.ExceptieInexistenta;
 import Excepti.ExceptiePrietenie;
 import Excepti.RepositoryException;
+import Service.RaportService;
 import Service.ServiceCereri;
 import Service.ServiceRetea;
 import Service.ServiceUtilizatori;
@@ -22,7 +23,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import util.observer.ChangeEvent;
-import util.observer.Observable;
 import util.observer.Observer;
 import util.paging.Page;
 import util.paging.Pageable;
@@ -51,11 +51,14 @@ public class UserController implements Observer<ChangeEvent> {
     private Button deleteButton;
     @FXML
     private Button friendsButton;
+    @FXML
+    private Button raportButton;
 
     private final ObservableList<Utilizatori> model = FXCollections.observableArrayList();
     private ServiceUtilizatori serviceUtilizatori;
     private ServiceRetea serviceRetea;
     private ServiceCereri serviceCereri;
+    private RaportService raportService;
     private int pageSize;
     private int pageNumber=0;
     private long totalPages=0;
@@ -69,13 +72,15 @@ public class UserController implements Observer<ChangeEvent> {
         tableView.setItems(model);
         editButton.disableProperty().bind(tableView.getSelectionModel().selectedItemProperty().isNull());
         deleteButton.disableProperty().bind(tableView.getSelectionModel().selectedItemProperty().isNull());
+        raportButton.disableProperty().bind(tableView.getSelectionModel().selectedItemProperty().isNull());
     }
 
-    public void setServices(ServiceUtilizatori serviceUtilizatori,ServiceRetea serviceRetea,ServiceCereri serviceCereri,int pageSize)
+    public void setServices(ServiceUtilizatori serviceUtilizatori,ServiceRetea serviceRetea,ServiceCereri serviceCereri,RaportService raportService,int pageSize)
     {
         this.serviceUtilizatori=serviceUtilizatori;
         this.serviceRetea=serviceRetea;
         this.serviceCereri=serviceCereri;
+        this.raportService=raportService;
         this.pageSize=pageSize;
         serviceUtilizatori.addObservers(this);
         serviceRetea.addObservers(this);
@@ -194,7 +199,7 @@ public class UserController implements Observer<ChangeEvent> {
             return;
         }
         try {
-           serviceRetea.StergeUtilizator(selectat.get_Username());
+            serviceRetea.StergeUtilizator(selectat.get_Username());
         }
         catch (RepositoryException | IllegalArgumentException | ExceptieInexistenta | ExceptiePrietenie e)
         {
@@ -231,4 +236,28 @@ public class UserController implements Observer<ChangeEvent> {
             MessageAlert.showErrorMessage(owner(),"Fereastra nu a putut fi deschisa : "+e.getMessage());
         }
     }
-}
+
+    @FXML
+    private void onRapoarte(ActionEvent actionEvent) {
+        Utilizatori selectat = tableView.getSelectionModel().getSelectedItem();
+        if(selectat==null)
+        {
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/raport-view.fxml"));
+            Scene scene = new Scene(loader.load());
+            Stage stage = new Stage();
+            stage.setTitle("Rapoarte : "+selectat.get_Username());
+            stage.initModality(Modality.WINDOW_MODAL);
+            stage.initOwner(owner());
+            stage.setScene(scene);
+            RaportController controller=loader.getController();
+            controller.setServices(raportService,selectat.get_Username());
+            stage.show();
+        }
+        catch (IOException e)
+        {
+            MessageAlert.showErrorMessage(owner(),"Fereastra nu a putut fi deschisa : "+e.getMessage());
+        }
+    }}

@@ -15,6 +15,7 @@ import Factory.RepositoryConfig;
 import Factory.RepositoryFactory;
 import Factory.RepositoryType;
 import Repository.Repository;
+import Service.RaportService;
 import Service.ServiceCereri;
 import Service.ServiceRetea;
 import Service.ServiceUtilizatori;
@@ -32,6 +33,7 @@ public class StartApplication extends Application {
     private ServiceUtilizatori serviceUtilizatori;
     private ServiceRetea serviceRetea;
     private ServiceCereri serviceCereri;
+    private RaportService raportService;
     private int pageSize=5;
 
     @Override
@@ -47,9 +49,9 @@ public class StartApplication extends Application {
         FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource("user-view.fxml"));
         Parent root = loader.load();
         UserController controller = loader.getController();
-        controller.setServices(serviceUtilizatori,serviceRetea,serviceCereri,pageSize);
+        controller.setServices(serviceUtilizatori,serviceRetea,serviceCereri,raportService,pageSize);
         stage.setTitle("Retea de socializare");
-        stage.setScene(new Scene(root,600,400));
+        stage.setScene(new Scene(root,780,400));
         stage.show();
     }
 
@@ -70,5 +72,6 @@ public class StartApplication extends Application {
         serviceRetea=new ServiceRetea(repoU,repoP);
         Repository<Long, CererePrietenie> repoC = factory.createCererePrietenieRepository(new ValidatorCererePrietenie());
         serviceCereri=new ServiceCereri(repoC,serviceRetea);
+        raportService=new RaportService(repoU,repoP,repoC);
     }
 }

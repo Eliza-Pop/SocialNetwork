@@ -10,6 +10,7 @@ module Social.Network.main {
     exports Excepti;
     exports Factory;
     exports Repository;
+    exports Raport;
     exports Repository.Db;
     exports Repository.Memorie;
     exports Repository.Memorie.Fisier;

@@ -43,6 +43,7 @@
             <Button fx:id="nextButton" text="Inainte &gt;" onAction="#onNext"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="friendsButton" text="Prieteni / Cereri" onAction="#onFriends"/>
+            <Button fx:id="raportButton" text="Rapoarte" onAction="#onRapoarte"/>
             <Button text="Adauga" onAction="#onAdd"/>
             <Button fx:id="editButton" text="Modifica" onAction="#onEdit"/>
             <Button fx:id="deleteButton" text="Sterge" onAction="#onDelete"/>

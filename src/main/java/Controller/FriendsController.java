@@ -1,13 +1,11 @@
 package Controller;
 
 import Entitati.CererePrietenie;
-import Entitati.Prietenie;
 import Entitati.StatusCerere;
 import Entitati.Utilizatori;
 import Excepti.*;
 import Service.ServiceCereri;
 import Service.ServiceRetea;
-import com.sun.net.httpserver.Request;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -22,7 +20,7 @@ import util.observer.Observer;
 import util.paging.Page;
 import util.paging.Pageable;
 
-import javax.management.modelmbean.RequiredModelMBean;
+
 import java.time.format.DateTimeFormatter;
 
 public class FriendsController implements Observer<ChangeEvent> {
