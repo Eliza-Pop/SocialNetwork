@@ -1,9 +1,8 @@
 package Repository.Db;
-
-import Entitati.CererePrietenie;
 import Entitati.Message;
 import Entitati.Utilizatori;
 import Entitati.Validator.Validator;
+import Excepti.ExceptieInexistenta;
 import Repository.MessageRepository;
 
 import java.sql.*;
@@ -137,21 +136,119 @@ public class MessageDbRepository implements MessageRepository {
 
     @Override
     public Collection<Message> findAll() {
-        return List.of();
+        String sql = SELECT_BASE + ORDER;
+        try(Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs=ps.executeQuery())
+        {
+            return mapRows(rs);
+        }
+        catch (SQLException e)
+        {
+            throw DbErrors.translate(e," listing the messages ! ");
+        }
     }
 
     @Override
     public Message save(Message entitate) {
-        return null;
+        if(entitate==null)
+        {
+            throw new IllegalArgumentException("Mesajul nu poate fi null !");
+        }
+        validator.validare(entitate);
+        String sql1 = "INSERT INTO messages(from_id,text,date,reply_to) "
+                + "SELECT a.id, ?, CAST(? AS TIMESTAMP) , ? ,"
+                + "FROM users a, WHERE a.username = ? "
+                + "RETURNING id";
+        String sql2 = "INSERT INTO message_recipients(message_id,to_id) "
+                + "SELECT ? , b.id "
+                + "FROM users b, WHERE b.username = ?";
+        try(Connection c= connect())
+        {
+            c.setAutoCommit(false);
+            try
+            {
+                Long ID;
+                try(PreparedStatement ps = c.prepareStatement(sql1))
+                {
+                    ps.setString(1,entitate.getText());
+                    ps.setTimestamp(2,Timestamp.valueOf(entitate.getDate()));
+                    if(entitate.getReply()==null)
+                    {
+                        ps.setNull(3,Types.BIGINT);
+                    }
+                    else
+                    {
+                        ps.setLong(3,entitate.getReply().get_id());
+                    }
+                    ps.setString(4,entitate.getFrom().get_Username());
+                    try(ResultSet rs = ps.executeQuery())
+                    {
+                        if(!rs.next())
+                        {
+                            throw new ExceptieInexistenta("Expeditorul nu exista !");
+                        }
+                        ID = rs.getLong(1);
+                    }
+                }
+                try(PreparedStatement ps = c.prepareStatement(sql2))
+                {
+                    for(Utilizatori d : entitate.getTo())
+                    {
+                        ps.setLong(1,ID);
+                        ps.setString(2,d.get_Username());
+                        ps.addBatch();
+                    }
+                    int[] v = ps.executeBatch();
+                    for( int rezultat : v)
+                    {
+                        if(rezultat == 0)
+                        {
+                            throw new ExceptieInexistenta("Un destinatar nu exista !");
+                        }
+                    }
+                }
+                c.commit();
+                entitate.set_id(ID);
+                return entitate;
+            }catch (SQLException | RuntimeException e)
+            {
+                c.rollback();
+                return entitate;
+            }
+        }
+        catch (SQLException e)
+        {
+            throw DbErrors.translate(e," saving the message !");
+        }
     }
 
     @Override
-    public Optional<Message> delete(Long aLong) {
-        return Optional.empty();
+    public Optional<Message> delete(Long id)
+    {
+        if(id == null)
+        {
+            throw new IllegalArgumentException("Id-ul nu poate fi null !");
+        }
+        Optional<Message> cauta = findOne(id);
+        if(cauta.isEmpty())
+        {
+            return cauta;
+        }
+        String sql = "DELETE FROM messages WHERE id = ?";
+        try(Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql))
+        {
+            ps.setLong(1,id);
+            ps.executeUpdate();
+            return cauta;
+        }
+        catch (SQLException e)
+        {
+            throw DbErrors.translate(e," deleting a message !");
+        }
     }
 
     @Override
-    public Message update(Message entitate) {
-        return null;
+    public Message update(Message entitate)
+    {
+        throw new UnsupportedOperationException("Mesajele nu pot fi modificate !");
     }
 }
