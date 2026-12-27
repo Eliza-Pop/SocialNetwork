@@ -3,12 +3,12 @@ package Repository.Db;
 import Entitati.Utilizatori;
 import Entitati.Validator.Validator;
 import Excepti.ExceptieDuplicat;
-import Repository.ParolaReporitory;
+import Repository.ParolaRepository;
 
 import java.sql.*;
 import java.util.Optional;
 
-public class ParolaDbReposiory implements ParolaReporitory {
+public class ParolaDbReposiory implements ParolaRepository {
 
     private final Validator<Utilizatori> validator;
     private final String url;

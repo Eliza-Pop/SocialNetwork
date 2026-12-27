@@ -4,7 +4,7 @@ import Entitati.Utilizatori;
 
 import java.util.Optional;
 
-public interface ParolaReporitory {
+public interface ParolaRepository {
 
     Optional<String> findPasswordHash(String username);
 
