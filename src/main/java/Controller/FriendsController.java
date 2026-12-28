@@ -16,6 +16,8 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import util.observer.ChangeEvent;
+import util.observer.Event;
+import util.observer.FriendRequestEvent;
 import util.observer.Observer;
 import util.paging.Page;
 import util.paging.Pageable;
@@ -60,6 +62,7 @@ public class FriendsController implements Observer<ChangeEvent> {
 
     private final ObservableList<Utilizatori> friendsModel = FXCollections.observableArrayList();
     private final ObservableList<CererePrietenie> requestsModel = FXCollections.observableArrayList();
+    private final Observer<FriendRequestEvent> requestObserver = event -> update(null);
 
     private ServiceRetea serviceRetea;
     private ServiceCereri serviceCereri;
@@ -102,10 +105,10 @@ public class FriendsController implements Observer<ChangeEvent> {
         this.pageSize=pageSize;
         titleLabel.setText("Utilizator curent: "+username);
         serviceRetea.addObservers(this);
-        serviceCereri.addObservers(this);
+        serviceCereri.addObservers(requestObserver);
         stage.setOnHidden(e->{
             serviceRetea.removeObserver(this);
-            serviceCereri.removeObserver(this);
+            serviceCereri.removeObserver(requestObserver);
         });
         loadFriends();
         loadRequest();

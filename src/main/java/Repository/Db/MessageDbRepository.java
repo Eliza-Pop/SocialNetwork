@@ -110,7 +110,29 @@ public class MessageDbRepository implements MessageRepository {
 
     @Override
     public List<Message> findConversation(String username1, String username2) {
-        return null;
+        if(username1 == null || username2 == null)
+        {
+            throw new IllegalArgumentException("Username-ul nu poate fi null !");
+        }
+        if(username1.equals(username2))
+        {
+            throw new IllegalArgumentException("Usernameurile trebuie sa fie diferite !");
+        }
+        try(Connection c=connect();PreparedStatement ps = c.prepareStatement(CONVERSATION))
+        {
+            ps.setString(1,username1);
+            ps.setString(2,username2);
+            ps.setString(3,username2);
+            ps.setString(4,username1);
+            try(ResultSet rs=ps.executeQuery())
+            {
+                return mapRows(rs);
+            }
+        }
+        catch (SQLException e)
+        {
+            throw DbErrors.translate(e," reading a conversation !");
+        }
     }
 
     @Override

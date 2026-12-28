@@ -8,11 +8,12 @@ import Excepti.ExceptiePrietenie;
 import Repository.Repository;
 import util.observer.ChangeEvent;
 import util.observer.ChangeEventType;
+import util.observer.FriendRequestEvent;
 import util.observer.Observable;
 
 import java.util.List;
 
-public class ServiceCereri extends Observable<ChangeEvent> {
+public class ServiceCereri extends Observable<FriendRequestEvent> {
 
     private final Repository<Long, CererePrietenie> repoc;
 
@@ -40,7 +41,7 @@ public class ServiceCereri extends Observable<ChangeEvent> {
             throw new ExceptieDuplicat("Exista deja o cerere de prietenie !");
         }
         CererePrietenie cerere = repoc.save(new CererePrietenie(from,to)) ;
-        notifyObservers(new ChangeEvent(ChangeEventType.REQUEST_SENT));
+        notifyObservers(new FriendRequestEvent(FriendRequestEvent.Type.SENT,cerere));
         return cerere;
     }
 
@@ -84,7 +85,7 @@ public class ServiceCereri extends Observable<ChangeEvent> {
         {
             throw new ExceptieInexistenta("Cererea nu mai exista !");
         }
-        notifyObservers(new ChangeEvent(ChangeEventType.REQUEST_ANSWERED));
+        notifyObservers(new FriendRequestEvent(raspuns==StatusCerere.APPROVED ? FriendRequestEvent.Type.APPROVED:FriendRequestEvent.Type.REJECTED,cerere));
         return cerere;
     }
 

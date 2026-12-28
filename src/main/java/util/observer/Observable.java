@@ -4,11 +4,12 @@ package util.observer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 
 public abstract class Observable<E extends Event> {
 
-    private final List<Observer<E>> observers = new ArrayList<>();
+    private final List<Observer<E>> observers = new CopyOnWriteArrayList<>();
 
     public void addObservers(Observer<E> observer)
     {
